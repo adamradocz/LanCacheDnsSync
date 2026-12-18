@@ -1,5 +1,7 @@
 #!/bin/sh
 
+set -e
+
 if [ -z "${CACHE_DOMAINS_REPO}" ]; then
     echo "[ERROR] CACHE_DOMAINS_REPO is not set."
     exit 1
@@ -9,6 +11,17 @@ if [ ! -f "${CONFIG_FILE_PATH}" ]; then
     echo "[ERROR] ${CONFIG_FILE_PATH:-config.json} not found."
     echo "[ERROR] Mount your config.json into /data (see config.example.json)."
     exit 1
+fi
+
+if [ -d "${CACHE_DOMAINS_DIR}/.git" ]; then
+    if ! current_repo=$(git -C "${CACHE_DOMAINS_DIR}" config --get remote.origin.url); then
+        echo "[ERROR] Unable to read origin URL from cached repository."
+        exit 1
+    fi
+    if [ "${current_repo}" != "${CACHE_DOMAINS_REPO}" ]; then
+        echo "[INFO] CACHE_DOMAINS_REPO changed. Replacing cached repository..."
+        rm -rf "${CACHE_DOMAINS_DIR}"
+    fi
 fi
 
 generate_rules() {
