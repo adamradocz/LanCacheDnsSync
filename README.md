@@ -98,7 +98,7 @@ networks:
 | /data               | Persists the cloned `cache-domains` repository (`/data/cache-domains`) between container restarts.         |
 | /userfilters        | Directory where the generated AdGuard rule file(s) (e.g. `lancache.txt`) are written. Map it to your AdGuard Home user filters directory. |
 
-The container clones `cache-domains` and generates the rewrite rules immediately on startup, then again once per day at 02:00 (container local time) via an internal cron job (BusyBox `crond`).
+The container clones `cache-domains` and generates the rewrite rules immediately on startup, then again once per day at 02:00 (container local time) via an internal cron job (BusyBox `crond`). If `CACHE_DOMAINS_REPO` changes, the cached checkout is replaced with the newly configured repository and the rules are regenerated.
 
 ## Repository Structure
 ```shell
